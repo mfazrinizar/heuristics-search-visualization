@@ -100,10 +100,21 @@ def render_sidebar() -> Dict:
     
     speed = st.sidebar.slider("Auto-play Speed (ms)", 100, 2000, 500, 100)
     
+    st.sidebar.markdown("---")
+    st.sidebar.markdown("#### Heuristic Function")
+    
+    heuristic_type = st.sidebar.radio(
+        "Distance Metric",
+        ["Euclidean", "Manhattan"],
+        horizontal=True,
+        help="Euclidean: straight-line distance. Manhattan: grid-based distance (sum of |dx| + |dy|)"
+    )
+    
     return {
         "graph": graph,
         "start": start,
         "goal": goal,
         "title": title,
-        "speed": speed
+        "speed": speed,
+        "heuristic_type": heuristic_type.lower()
     }

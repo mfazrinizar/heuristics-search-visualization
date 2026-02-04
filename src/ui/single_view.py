@@ -3,15 +3,15 @@ import time
 from typing import Dict, List
 from src.core import Graph
 from src.algorithms import AStarSearch, GBFSSearch, SearchState
-from src.visualization import render_graph, render_step_info
+from src.visualization import render_graph, render_step_info, render_export_button
 from src.visualization.step_display import render_calculation_details
 
 
-def init_search_state(graph: Graph, start: str, goal: str, algorithm: str):
+def init_search_state(graph: Graph, start: str, goal: str, algorithm: str, heuristic_type: str = "euclidean"):
     if algorithm == "A*":
-        searcher = AStarSearch(graph, start, goal)
+        searcher = AStarSearch(graph, start, goal, heuristic_type)
     else:
-        searcher = GBFSSearch(graph, start, goal)
+        searcher = GBFSSearch(graph, start, goal, heuristic_type)
     
     generator = searcher.search()
     states = list(generator)
@@ -19,7 +19,8 @@ def init_search_state(graph: Graph, start: str, goal: str, algorithm: str):
     return {
         "states": states,
         "current_idx": 0,
-        "algorithm_name": searcher.name
+        "algorithm_name": searcher.name,
+        "heuristic_type": heuristic_type
     }
 
 
@@ -29,6 +30,7 @@ def render_single_view(config: Dict):
     goal = config["goal"]
     speed = config["speed"]
     title = config["title"]
+    heuristic_type = config.get("heuristic_type", "euclidean")
     
     st.header(f"Graph: {title}")
     
@@ -39,10 +41,10 @@ def render_single_view(config: Dict):
         key="single_algorithm"
     )
     
-    state_key = f"single_{algorithm}_{title}_{start}_{goal}"
+    state_key = f"single_{algorithm}_{title}_{start}_{goal}_{heuristic_type}"
     
     if state_key not in st.session_state:
-        st.session_state[state_key] = init_search_state(graph, start, goal, algorithm)
+        st.session_state[state_key] = init_search_state(graph, start, goal, algorithm, heuristic_type)
     
     search_data = st.session_state[state_key]
     states: List[SearchState] = search_data["states"]
@@ -120,4 +122,7 @@ def render_single_view(config: Dict):
     st.pyplot(fig)
     
     render_step_info(current_state, algorithm_name)
-    render_calculation_details(current_state, algorithm_name, graph, goal)
+    render_calculation_details(current_state, algorithm_name, graph, goal, heuristic_type)
+    
+    st.markdown("---")
+    render_export_button(graph, start, goal, title, algorithm_name, heuristic_type, states, state_key)

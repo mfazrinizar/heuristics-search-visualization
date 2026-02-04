@@ -15,7 +15,7 @@ class GBFSSearch(SearchAlgorithm):
         closed_set = set()
         
         g_scores: Dict[str, float] = {self.start: 0}
-        h_scores: Dict[str, float] = {self.start: self.graph.heuristic(self.start, self.goal)}
+        h_scores: Dict[str, float] = {self.start: self.graph.heuristic(self.start, self.goal, self.heuristic_type)}
         f_scores: Dict[str, float] = {self.start: h_scores[self.start]}
         parent_map: Dict[str, Optional[str]] = {self.start: None}
         
@@ -76,7 +76,7 @@ class GBFSSearch(SearchAlgorithm):
                 if neighbor not in open_set:
                     parent_map[neighbor] = current
                     g_scores[neighbor] = g_scores[current] + edge_cost
-                    h_scores[neighbor] = self.graph.heuristic(neighbor, self.goal)
+                    h_scores[neighbor] = self.graph.heuristic(neighbor, self.goal, self.heuristic_type)
                     f_scores[neighbor] = h_scores[neighbor]
                     
                     heapq.heappush(open_heap, (h_scores[neighbor], neighbor))

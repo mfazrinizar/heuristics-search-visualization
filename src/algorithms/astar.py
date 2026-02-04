@@ -15,7 +15,7 @@ class AStarSearch(SearchAlgorithm):
         closed_set = set()
         
         g_scores: Dict[str, float] = {self.start: 0}
-        h_scores: Dict[str, float] = {self.start: self.graph.heuristic(self.start, self.goal)}
+        h_scores: Dict[str, float] = {self.start: self.graph.heuristic(self.start, self.goal, self.heuristic_type)}
         f_scores: Dict[str, float] = {self.start: h_scores[self.start]}
         parent_map: Dict[str, Optional[str]] = {self.start: None}
         
@@ -78,7 +78,7 @@ class AStarSearch(SearchAlgorithm):
                 if neighbor not in g_scores or tentative_g < g_scores[neighbor]:
                     parent_map[neighbor] = current
                     g_scores[neighbor] = tentative_g
-                    h_scores[neighbor] = self.graph.heuristic(neighbor, self.goal)
+                    h_scores[neighbor] = self.graph.heuristic(neighbor, self.goal, self.heuristic_type)
                     f_scores[neighbor] = tentative_g + h_scores[neighbor]
                     
                     if neighbor not in open_set:

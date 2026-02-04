@@ -3,12 +3,12 @@ import time
 from typing import Dict, List
 from src.core import Graph
 from src.algorithms import AStarSearch, GBFSSearch, SearchState
-from src.visualization import render_graph, render_step_info
+from src.visualization import render_graph, render_step_info, render_comparison_export_button
 
 
-def init_comparison_state(graph: Graph, start: str, goal: str):
-    astar = AStarSearch(graph, start, goal)
-    gbfs = GBFSSearch(graph, start, goal)
+def init_comparison_state(graph: Graph, start: str, goal: str, heuristic_type: str = "euclidean"):
+    astar = AStarSearch(graph, start, goal, heuristic_type)
+    gbfs = GBFSSearch(graph, start, goal, heuristic_type)
     
     return {
         "astar_states": list(astar.search()),
@@ -24,14 +24,15 @@ def render_comparison_view(config: Dict):
     goal = config["goal"]
     speed = config["speed"]
     title = config["title"]
+    heuristic_type = config.get("heuristic_type", "euclidean")
     
     st.header(f"Algorithm Comparison: {title}")
     st.markdown("Compare A* and Greedy Best-First Search side by side")
     
-    state_key = f"comparison_{title}_{start}_{goal}"
+    state_key = f"comparison_{title}_{start}_{goal}_{heuristic_type}"
     
     if state_key not in st.session_state:
-        st.session_state[state_key] = init_comparison_state(graph, start, goal)
+        st.session_state[state_key] = init_comparison_state(graph, start, goal, heuristic_type)
     
     comp_data = st.session_state[state_key]
     astar_states: List[SearchState] = comp_data["astar_states"]
@@ -168,3 +169,9 @@ def render_comparison_view(config: Dict):
         if len(gbfs_state.closed_list) < len(astar_state.closed_list):
             saved = len(astar_state.closed_list) - len(gbfs_state.closed_list)
             st.info(f"GBFS expanded {saved} fewer nodes than A*, but may not find optimal path.")
+        
+        st.markdown("---")
+        render_comparison_export_button(
+            graph, start, goal, title, heuristic_type,
+            astar_states, gbfs_states, state_key
+        )

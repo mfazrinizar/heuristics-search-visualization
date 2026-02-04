@@ -56,7 +56,7 @@ def render_step_info(state: SearchState, algorithm_name: str):
             st.error("No path found!")
 
 
-def render_calculation_details(state: SearchState, algorithm_name: str, graph=None, goal: str = None):
+def render_calculation_details(state: SearchState, algorithm_name: str, graph=None, goal: str = None, heuristic_type: str = "euclidean"):
     with st.expander("Calculation Details", expanded=True):
         if state.is_complete and state.found_goal:
             st.markdown("**Search Complete**")
@@ -86,21 +86,32 @@ def render_calculation_details(state: SearchState, algorithm_name: str, graph=No
             st.markdown(f"g({state.current_node}) = {g:.2f} (sum of edge weights from start)")
             
             st.markdown("---")
-            st.markdown("**h(n) Calculation (Heuristic - Euclidean Distance):**")
+            heuristic_label = "Euclidean" if heuristic_type == "euclidean" else "Manhattan"
+            st.markdown(f"**h(n) Calculation (Heuristic - {heuristic_label} Distance):**")
             if graph and goal:
                 current = graph.get_node(state.current_node)
                 goal_node = graph.get_node(goal)
                 if current and goal_node:
-                    st.latex(r"h(n) = \sqrt{(x_n - x_{goal})^2 + (y_n - y_{goal})^2}")
-                    st.markdown(f"**Coordinates:**")
-                    st.markdown(f"- Node {state.current_node}: ({current.x:.2f}, {current.y:.2f})")
-                    st.markdown(f"- Goal {goal}: ({goal_node.x:.2f}, {goal_node.y:.2f})")
-                    st.latex(f"h({state.current_node}) = \\sqrt{{({current.x:.2f} - {goal_node.x:.2f})^2 + ({current.y:.2f} - {goal_node.y:.2f})^2}}")
-                    dx = current.x - goal_node.x
-                    dy = current.y - goal_node.y
-                    st.latex(f"h({state.current_node}) = \\sqrt{{{dx:.2f}^2 + {dy:.2f}^2}} = \\sqrt{{{dx**2:.2f} + {dy**2:.2f}}} = {h:.2f}")
+                    if heuristic_type == "manhattan":
+                        st.latex(r"h(n) = |x_n - x_{goal}| + |y_n - y_{goal}|")
+                        st.markdown(f"**Coordinates:**")
+                        st.markdown(f"- Node {state.current_node}: ({current.x:.2f}, {current.y:.2f})")
+                        st.markdown(f"- Goal {goal}: ({goal_node.x:.2f}, {goal_node.y:.2f})")
+                        dx = abs(current.x - goal_node.x)
+                        dy = abs(current.y - goal_node.y)
+                        st.latex(f"h({state.current_node}) = |{current.x:.2f} - {goal_node.x:.2f}| + |{current.y:.2f} - {goal_node.y:.2f}|")
+                        st.latex(f"h({state.current_node}) = {dx:.2f} + {dy:.2f} = {h:.2f}")
+                    else:
+                        st.latex(r"h(n) = \sqrt{(x_n - x_{goal})^2 + (y_n - y_{goal})^2}")
+                        st.markdown(f"**Coordinates:**")
+                        st.markdown(f"- Node {state.current_node}: ({current.x:.2f}, {current.y:.2f})")
+                        st.markdown(f"- Goal {goal}: ({goal_node.x:.2f}, {goal_node.y:.2f})")
+                        st.latex(f"h({state.current_node}) = \\sqrt{{({current.x:.2f} - {goal_node.x:.2f})^2 + ({current.y:.2f} - {goal_node.y:.2f})^2}}")
+                        dx = current.x - goal_node.x
+                        dy = current.y - goal_node.y
+                        st.latex(f"h({state.current_node}) = \\sqrt{{{dx:.2f}^2 + {dy:.2f}^2}} = \\sqrt{{{dx**2:.2f} + {dy**2:.2f}}} = {h:.2f}")
             else:
-                st.markdown(f"h({state.current_node}) = {h:.2f} (straight-line distance to goal)")
+                st.markdown(f"h({state.current_node}) = {h:.2f} ({heuristic_label.lower()} distance to goal)")
             
             if "A*" not in algorithm_name:
                 st.markdown("---")

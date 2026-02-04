@@ -43,11 +43,11 @@ class Graph:
             return self.edges[from_name][to_name]
         return None
     
-    def heuristic(self, from_name: str, to_name: str) -> float:
+    def heuristic(self, from_name: str, to_name: str, heuristic_type: str = "euclidean") -> float:
         from_node = self.nodes.get(from_name)
         to_node = self.nodes.get(to_name)
         if from_node and to_node:
-            return from_node.distance_to(to_node)
+            return from_node.distance_to(to_node, heuristic_type)
         return float('inf')
     
     def get_all_edges(self) -> List[Tuple[str, str, float]]:

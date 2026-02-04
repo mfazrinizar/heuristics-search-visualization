@@ -31,10 +31,11 @@ class SearchState:
 
 
 class SearchAlgorithm(ABC):
-    def __init__(self, graph: Graph, start: str, goal: str):
+    def __init__(self, graph: Graph, start: str, goal: str, heuristic_type: str = "euclidean"):
         self.graph = graph
         self.start = start
         self.goal = goal
+        self.heuristic_type = heuristic_type
     
     @property
     @abstractmethod
