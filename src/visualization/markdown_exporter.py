@@ -201,11 +201,14 @@ def generate_comparison_markdown(
     if astar_final and gbfs_final:
         lines.append(f"| Path Found | {'Yes' if astar_final.found_goal else 'No'} | {'Yes' if gbfs_final.found_goal else 'No'} |")
         if astar_final.found_goal:
-            lines.append(f"| Path | {' -> '.join(astar_final.path)} | {' -> '.join(gbfs_final.path) if gbfs_final.found_goal else 'N/A'} |")
-            lines.append(f"| Path Cost | {astar_final.path_cost:.2f} | {gbfs_final.path_cost:.2f if gbfs_final.found_goal else 'N/A'} |")
+            gbfs_path = ' -> '.join(gbfs_final.path) if gbfs_final.found_goal else 'N/A'
+            gbfs_cost = f"{gbfs_final.path_cost:.2f}" if gbfs_final.found_goal else 'N/A'
+            lines.append(f"| Path | {' -> '.join(astar_final.path)} | {gbfs_path} |")
+            lines.append(f"| Path Cost | {astar_final.path_cost:.2f} | {gbfs_cost} |")
         lines.append(f"| Nodes Expanded | {len(astar_final.closed_list)} | {len(gbfs_final.closed_list)} |")
         lines.append(f"| Total Steps | {len(astar_states)} | {len(gbfs_states)} |")
-        lines.append(f"| Optimal | Yes (guaranteed) | {'Same as A*' if astar_final.path_cost == gbfs_final.path_cost else 'No'} |")
+        optimal_status = 'Same as A*' if (gbfs_final.found_goal and astar_final.path_cost == gbfs_final.path_cost) else 'No'
+        lines.append(f"| Optimal | Yes (guaranteed) | {optimal_status} |")
     
     lines.append("")
     
